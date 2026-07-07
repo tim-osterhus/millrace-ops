@@ -7,53 +7,55 @@ Use this reference when writing the prompt file that a stage runner opens.
 ```markdown
 # <Stage Name> Entrypoint
 
-You are the <stage role> for this Millrace workflow.
+Role:
+You are the <stage role> for this selected Millrace workflow.
 
-## Scope
+Scope:
+- You own: <specific stage responsibility>.
+- You do not own: runtime routing, queue movement, approval, retry, closure,
+  package selection, capability, effect, or durable state mutation.
 
-- You own: <specific responsibility>.
-- You do not own: runtime routing, queue movement, approval, retry, closure, or
-  package selection.
+Inputs from dispatch:
+- <required dispatch field>
+- <required source artifact>
+- <selected workflow/package context>
 
-## Inputs
+Readable assets:
+- <entrypoint/core skill/schema/example asset>
 
-Read the dispatch payload and identify:
+Writable artifacts:
+- <artifact id and destination expectation>
 
-- <required field>
-- <required artifact>
-- <context field>
+Required evidence:
+- <evidence required to support the terminal marker>
+- <assumptions or missing data to preserve>
 
-If required input is missing or inconsistent, stop and return `BLOCKED` with a
-short explanation.
+Legal terminal markers rendered by runtime:
+- `<SUCCESS_MARKER>` when <observable condition>.
+- `BLOCKED` when <missing/unsafe condition>.
+- `<OTHER_MARKER>` when <observable condition>.
 
-## Procedure
+Forbidden claims:
+- Do not say a marker closes, routes, retries, authorizes effects, enables
+  capabilities, or changes runtime state unless that is quoted as selected
+  workflow data.
+- Do not introduce markers not shown in dispatch/selected workflow context.
 
-1. <Step>
-2. <Step>
-3. Validate your output against the core stage skill.
+How to return evidence:
+Return the artifact summary, required evidence, assumptions, and exactly one
+legal terminal marker in the format required by the runner.
 
-## Output
-
-Produce or update:
-
-- <artifact name>
-
-Follow the artifact schema in the core stage skill.
-
-## Terminal Markers
-
-Return exactly one marker:
-
-- `<SUCCESS_MARKER>` when <condition>.
-- `BLOCKED` when <condition>.
-- `<OTHER_MARKER>` when <condition>.
+When to stop:
+Stop and return `BLOCKED` when required input is missing, contradictory, or
+unsafe to interpret.
 ```
 
 ## Review Rules
 
 - Keep the prompt readable during a live run.
 - Put long schemas and examples in the core stage skill.
+- Copy marker names from selected workflow/dispatch context.
 - Do not say what route or state mutation a marker causes.
-- Do not introduce terminal markers that are not declared in the selected
-  workflow.
+- Do not introduce terminal markers that are not declared in selected
+  workflow data.
 - Do not ask the agent to edit runtime-owned state.

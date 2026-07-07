@@ -17,20 +17,33 @@ The entrypoint prompt tells the stage agent how to act. It does not create
 runtime authority. Runtime legality still comes from selected compiled
 workflow/package data.
 
+## Do Not Overclaim
+
+- Do not state a command exists unless it appears in current CLI help or CLI
+  tests.
+- Do not state a config field exists unless it appears in accepted contracts or
+  package/workflow schemas.
+- Do not infer runtime behavior from prompt text, filenames, folders, display
+  labels, CLI aliases, or runner prose.
+- Do not treat examples as generic proof, planes as mandatory, LAD names as
+  kernel vocabulary, or skill prose as runtime authority.
+
 ## Required Two-Layer Pattern
 
-Use two assets by default for every stage:
+Use two assets by default for every non-trivial stage:
 
 1. Entrypoint prompt:
-   - stage role and scope;
-   - what input to read;
-   - execution procedure;
-   - completion definition;
-   - terminal marker protocol.
-2. Core entrypoint skill:
-   - structured artifact schemas;
+   - role and scope;
+   - dispatch input reading;
+   - readable assets and writable artifacts;
+   - execution process;
+   - required evidence;
+   - terminal marker protocol;
+   - stop conditions.
+2. Core stage skill:
+   - exact artifact schemas;
    - handoff formats;
-   - examples;
+   - valid and invalid examples;
    - validation checklist;
    - completion criteria.
 
@@ -41,22 +54,26 @@ behavior, then re-author the asset split around structured handoff.
 
 ## Entrypoint Prompt Contents
 
-Every entrypoint prompt should include:
+Every entrypoint prompt must include these headings:
 
-- a short role statement;
-- the stage's authority boundary;
-- required inputs and where to read them from the dispatch payload;
-- ordered work procedure;
-- output artifact names or references;
-- terminal markers and the condition for each marker;
-- instruction to stop and report `BLOCKED` when required inputs are missing or
-  the stage cannot continue safely.
+```text
+Role:
+Scope:
+Inputs from dispatch:
+Readable assets:
+Writable artifacts:
+Required evidence:
+Legal terminal markers rendered by runtime:
+Forbidden claims:
+How to return evidence:
+When to stop:
+```
 
-Read `references/entrypoint-prompt-pattern.md` for a template.
+Read `references/entrypoint-prompt-pattern.md` for the template.
 
 ## Core Skill Contents
 
-Every core entrypoint skill should include:
+Every core stage skill must include:
 
 - exact artifact schema, including required and optional fields;
 - handoff format expected by the next stage or runtime;
@@ -68,16 +85,20 @@ Every core entrypoint skill should include:
 Read `references/core-entrypoint-skill-pattern.md` and
 `references/artifact-handoff-patterns.md` before writing a core stage skill.
 
-## Terminal Marker Boundary
+## Boundary References
 
-Terminal markers are protocol tokens displayed by the agent. They are legal
-only when the selected workflow declares them for that stage. A prompt may tell
-an agent when to return `WORK_COMPLETE`, `BLOCKED`, `NEEDS_REVIEW`, or another
-workflow-specific marker, but it must not claim what route, retry, wait,
-approval, or closure that marker causes.
+Read `references/dispatch-and-evidence-boundaries.md` when a stage needs
+dispatch envelope context, runner evidence boundaries, selected package asset
+pins, or operator wait/intervention context.
 
 Read `references/terminal-markers-and-runtime-authority.md` before adding or
 reviewing terminal-marker text.
+
+Read `references/worked-examples.md` when you need concise `kernel_ping`,
+`simple_loop`, or hosted LAD entrypoint/core-skill examples.
+
+Read `references/entrypoint-review-checklist.md` before approving an
+entrypoint or core stage skill for package selection.
 
 ## Review Checklist
 
@@ -86,7 +107,7 @@ reviewing terminal-marker text.
 - The prompt tells the agent how to select terminal markers, not what runtime
   effects those markers cause.
 - No prompt or skill text claims queue movement, route legality, retry counts,
-  approval, package import, capability grant, or state mutation authority.
+  approval, package import, capability, effect, or state mutation behavior.
 - Artifacts contain enough structured information for the next stage to verify
   completeness.
 - The asset paths are package-relative and stable.
@@ -97,5 +118,10 @@ reviewing terminal-marker text.
 - `references/core-entrypoint-skill-pattern.md`: core stage skill template.
 - `references/artifact-handoff-patterns.md`: structured artifact and handoff
   patterns.
+- `references/dispatch-and-evidence-boundaries.md`: dispatch, evidence,
+  package asset, and wait/intervention boundaries.
 - `references/terminal-markers-and-runtime-authority.md`: marker wording and
   runtime-authority boundary.
+- `references/worked-examples.md`: selected-data examples for `kernel_ping`,
+  `simple_loop`, and hosted LAD stages.
+- `references/entrypoint-review-checklist.md`: final lint/review checklist.

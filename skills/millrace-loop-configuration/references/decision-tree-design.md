@@ -2,9 +2,9 @@
 
 Use this reference before writing workflow configuration or prompt assets.
 
-## Worksheet
+## Context Intake
 
-Fill this in first:
+Ask targeted questions until these answers are explicit:
 
 ```text
 workflow_id:
@@ -12,13 +12,38 @@ workflow_goal:
 entrypoint:
 operator_input:
 success_definition:
+must_pause_or_wait_for:
+human_or_external_approvals:
+runner_or_capability_limits:
+restart_evidence_required:
+```
 
-planes:
+## Worksheet
+
+Fill this in before writing config:
+
+```text
+partitions:
 - id:
+  kind: plane|lane|role|other
   owns:
-  stage:
+  concurrency:
+  runner_binding:
+
+queue_families:
+- id:
+  payload_schema:
+  allowed_producers:
+  allowed_consumers:
+
+stages:
+- id:
+  partition:
   input_queue_family:
   output_queue_families:
+  readable_assets:
+  writable_artifacts:
+  legal_terminal_markers:
 
 artifacts:
 - id:
@@ -30,23 +55,18 @@ artifacts:
 stage_decisions:
 - stage:
   input_payload:
-  allowed_terminal_markers:
-  actions:
-  blocked_behavior:
-  approval_or_wait_behavior:
-
-routes:
-- from_stage:
   marker:
-  action:
+  condition:
+  terminal_action:
   target_queue_or_terminal:
   payload_projection:
 
 recovery:
 - trigger:
   counter_or_condition:
-  action:
-  external_intervention_needed:
+  wait_or_cooldown:
+  quarantine_or_intervention:
+  next_action:
 
 assets:
 - entrypoint_prompt:
@@ -57,6 +77,7 @@ tests:
 - compiler_validation:
 - runtime_transition:
 - restart_or_status_projection:
+- negative_authority_case:
 ```
 
 ## Design Rules
@@ -69,6 +90,8 @@ tests:
 - Every artifact needs a producer, consumer, and completion rule.
 - Every selected asset needs a stable package path and digest in the package
   layer.
+- Every operator-facing status field must be derived from runtime/package
+  evidence, not prompt wording.
 
 ## When To Ask More Questions
 
@@ -79,4 +102,6 @@ Ask the operator for more context if any of these are missing:
 - what should happen when a stage cannot continue;
 - whether work can close automatically;
 - what evidence must survive restart;
-- whether a human approval or external event is required.
+- whether a human approval or external event is required;
+- whether partition names are domain labels or scheduling/concurrency lanes;
+- what command or test proves the package can be selected.

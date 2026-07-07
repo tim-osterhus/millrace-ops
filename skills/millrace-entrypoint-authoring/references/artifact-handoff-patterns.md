@@ -12,6 +12,7 @@ source_work_item_id:
 source_run_id:
 created_at:
 status:
+terminal_marker:
 summary:
 required_fields:
 evidence:
@@ -57,7 +58,7 @@ source_artifact_id:
 failure_count:
 failure_mode:
 operator_relevance:
-recommended_runtime_marker:
+recommended_terminal_marker:
 evidence:
 ```
 

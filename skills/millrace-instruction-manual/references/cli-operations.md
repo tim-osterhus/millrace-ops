@@ -3,48 +3,186 @@
 Use this reference when operating Millrace from the command line or reporting
 runtime evidence.
 
+## Install Or Checkout Validation
+
+Validate the command surface before operating:
+
+```text
+millrace --version
+millrace --json --help
+millrace workspace --help
+millrace package --help
+millrace plan --help
+millrace queue --help
+millrace run daemon --help
+```
+
+When using an editable checkout, run those same help commands through the
+checkout's Python environment. If help output disagrees with this reference,
+the installed help wins.
+
 ## Safe Operating Rhythm
 
 1. Confirm Millrace is the right execution path.
-2. Choose the workspace.
-3. Inspect package/workflow selection.
+2. Choose the workspace with `--workspace PATH` or the current directory.
+3. Inspect package/workflow selection and admitted plan state.
 4. Validate the selected workflow package and compiled plan.
-5. Enqueue work through the supported operator command.
+5. Enqueue work through `queue enqueue`.
 6. Run one bounded daemon tick for cautious progress.
-7. Inspect status, queues, runs, traces, waits, approvals, and doctor output.
-8. Continue, pause, retry, resolve, or intervene through supported commands.
+7. Inspect status, queues, runs, traces, waits, interventions, and doctor
+   output only through commands present in help.
+8. Continue, wait, retry, resolve, or intervene through supported commands.
 9. Report only what runtime evidence supports.
 
-## Command Families
-
-Exact flags may vary by install surface. Treat these as illustrative
-command-family shapes, then use `millrace --help` or command-specific help to
-confirm exact spelling:
+## Workspace And Store
 
 ```text
-millrace --help
-millrace workspace init <workspace>
-millrace package import <source>
-millrace package list
-millrace package inspect <package>
-millrace package verify <package>
-millrace workflow select <package> <workflow> [entrypoint]
-millrace workflow validate
-millrace queue enqueue <family> --prompt <text-or-file>
-millrace run daemon --workspace <workspace>
-millrace status --workspace <workspace>
-millrace queue list --workspace <workspace>
-millrace runs list --workspace <workspace>
-millrace runs show <run-id> --workspace <workspace>
-millrace runs trace <run-id> --workspace <workspace>
-millrace approvals list --workspace <workspace>
-millrace waits list --workspace <workspace>
-millrace control pause|resume|stop --workspace <workspace>
-millrace doctor --workspace <workspace>
+millrace --workspace PATH workspace init --input-id ID
+millrace --workspace PATH workspace check
 ```
 
-Do not copy an illustrative command into an automation without confirming the
-installed CLI's exact command and flag spelling.
+`workspace init` creates or validates the local runtime store and CAS root.
+`workspace check` is read-only. Use `--db PATH` and `--cas PATH` only when the
+operator deliberately separates the database or CAS locations.
+
+## Package And Plan
+
+Package registry commands use explicit replay-safe command IDs:
+
+```text
+millrace --workspace PATH package import-path PATH --command-id ID
+millrace --workspace PATH package import-archive PATH --command-id ID
+millrace --workspace PATH package import-installed DISTRIBUTION --resource-root ROOT --command-id ID
+millrace --workspace PATH package update PACKAGE_ID PACKAGE_VERSION --from-path PATH --command-id ID
+millrace --workspace PATH package list --command-id ID
+millrace --workspace PATH package inspect PACKAGE_ID PACKAGE_VERSION --command-id ID
+millrace --workspace PATH package export-archive PACKAGE_ID PACKAGE_VERSION --output PATH --command-id ID
+millrace --workspace PATH package enable PACKAGE_ID PACKAGE_VERSION --command-id ID
+millrace --workspace PATH package disable PACKAGE_ID PACKAGE_VERSION --command-id ID
+millrace --workspace PATH package remove PACKAGE_ID PACKAGE_VERSION --command-id ID
+millrace --workspace PATH package verify PACKAGE_ID PACKAGE_VERSION --workflow-id ID --workflow-version VERSION --entrypoint NAME --command-id ID
+millrace --workspace PATH package select-workflow PACKAGE_ID PACKAGE_VERSION --workflow-id ID --workflow-version VERSION --entrypoint NAME --command-id ID
+millrace --workspace PATH package doctor PACKAGE_ID PACKAGE_VERSION --command-id ID
+```
+
+Plan mutations use explicit transition input IDs:
+
+```text
+millrace --workspace PATH plan admit --compiled-plan-json PATH --input-id ID
+millrace --workspace PATH plan admit-package PACKAGE_ID PACKAGE_VERSION --workflow-id ID --workflow-version VERSION --entrypoint NAME --command-id ID --input-id ID
+millrace --workspace PATH plan select-default FINGERPRINT --input-id ID
+millrace --workspace PATH plan show [FINGERPRINT]
+```
+
+Package verify, package doctor, and package select-workflow do not admit a
+plan. Use `plan admit` or `plan admit-package` when the workspace needs an
+admitted plan for runtime work.
+
+Use stable, descriptive command IDs and transition input IDs that reflect the
+operator action, for example `import-simple-loop-20260707` or
+`enqueue-work-prompt-001`. Do not encode hidden workflow meaning in IDs; they
+are replay/audit identifiers, not route-selection authority.
+
+## Queue, Dispatch, And Daemon
+
+Enqueue requires exactly one payload source:
+
+```text
+millrace --workspace PATH queue enqueue QUEUE_FAMILY --payload-json JSON [--plan-fingerprint FINGERPRINT] [--input-id ID]
+millrace --workspace PATH queue enqueue QUEUE_FAMILY --payload-file PATH [--plan-fingerprint FINGERPRINT] [--input-id ID]
+millrace --workspace PATH queue enqueue QUEUE_FAMILY --payload-stdin [--plan-fingerprint FINGERPRINT] [--input-id ID]
+millrace --workspace PATH queue list
+```
+
+Dispatch inspection is operator-facing:
+
+```text
+millrace --workspace PATH dispatch claim ACTIVATION_ID [--claim-id CLAIM_ID] [--input-id ID]
+millrace --workspace PATH dispatch show RUN_ID
+```
+
+Runner execution is daemon execution:
+
+```text
+millrace --workspace PATH run daemon [--idle-sleep SECONDS] [--max-ticks N] [--activation-id ID] [--adapter-kind KIND] [--adapter-config-json PATH] [--monitor none|basic]
+```
+
+Use `millrace --workspace PATH run daemon --max-ticks 1` for cautious
+single-step progress. `--activation-id ID` requires exactly `--max-ticks 1`.
+
+Do not use public `millrace run once`, root `millrace tick`, manual
+`millrace observe`, or `millrace dispatch invoke`. The command tree also has
+no daemon status/stop subcommands.
+
+## Status, Waits, Interventions, And Doctor
+
+Read-only status and trace commands:
+
+```text
+millrace --workspace PATH status [--plan-fingerprint FINGERPRINT] [--max-events N]
+millrace --workspace PATH runs list
+millrace --workspace PATH runs show RUN_ID
+millrace --workspace PATH trace show [RUN_ID] [--max-events N]
+millrace --workspace PATH doctor
+```
+
+Wait commands:
+
+```text
+millrace --workspace PATH waits list
+millrace --workspace PATH waits resume WAIT_ID [--payload-json JSON] [--input-id ID]
+millrace --workspace PATH waits close WAIT_ID [--payload-json JSON] [--input-id ID]
+millrace --workspace PATH waits revise WAIT_ID [--payload-json JSON] [--input-id ID]
+```
+
+Lineage intervention commands:
+
+```text
+millrace --workspace PATH interventions list
+millrace --workspace PATH interventions resume-lineage OPTION_ID --reason TEXT [--quarantine-id ID] [--lineage-id ID] [--payload-json JSON] [--input-id ID]
+millrace --workspace PATH interventions close-lineage OPTION_ID --reason TEXT [--quarantine-id ID] [--lineage-id ID] [--payload-json JSON] [--input-id ID]
+millrace --workspace PATH interventions revise-lineage OPTION_ID --reason TEXT [--quarantine-id ID] [--lineage-id ID] [--payload-json JSON] [--input-id ID]
+```
+
+There is no dedicated `approvals` command group in the current CLI help. Use
+only exposed status, wait, and intervention surfaces unless help adds another
+operator command.
+
+## Failure Handling
+
+In JSON mode, success is one object on stdout:
+
+```text
+{"ok":true,"command":"...","code":"...","message":"...","data":{...}}
+```
+
+Expected failures are one object on stderr:
+
+```text
+{"ok":false,"command":"...","code":"...","message":"...","details":{...}}
+```
+
+Exit-code convention:
+
+```text
+0 success
+1 internal error
+2 CLI usage error
+3 domain refusal
+4 persistence failure
+5 runner failure
+```
+
+On refusal, report the command, code, message, and relevant details. Do not
+repair state by hand unless the operator explicitly asks for low-level repair.
+
+## Restart And Resume Expectations
+
+The daemon opens and closes runtime state around bounded execution units.
+Status, queue, run, trace, wait, intervention, package, and plan projections
+are the evidence to inspect after restart. Active runs remain tied to admitted
+selected-plan pins; package update, disable, or removal affects later selection
+and compile, not already-launched work.
 
 ## Evidence Report
 
@@ -60,7 +198,8 @@ evidence:
 - runs: <run ids and state>
 - trace: <notable transition or absence>
 - doctor: <healthy|issues>
-next: <run|wait|pause|resume|retry|repair|close|direct work>
+- waits_or_interventions: <open/resolved/refused evidence>
+next: <run|wait|resume|retry|repair|close|direct work>
 confidence: <what evidence supports this>
 ```
 

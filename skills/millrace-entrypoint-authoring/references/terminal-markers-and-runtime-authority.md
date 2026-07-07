@@ -31,7 +31,8 @@ data determines what happens after the marker.
 
 - Is every mentioned marker declared for this stage?
 - Is the condition for each marker observable?
-- Does the text avoid promising a route, retry, wait, approval, or closure?
+- Does the text avoid promising a route, retry, wait, approval, effect, or
+  closure?
 - Does `BLOCKED` include enough detail for recovery?
 - Are workflow-specific markers documented in the loop configuration?
 

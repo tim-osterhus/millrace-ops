@@ -10,8 +10,19 @@ description: Public Millrace loop configuration guide for designing compiler-val
 Design the workflow before writing loop files or entrypoint prompts. A Millrace
 loop is a compiler-validated decision tree that the runtime executes as a
 governed multi-step workflow. If a transition, terminal outcome, approval,
-wait, recovery path, or package asset is not declared in selected workflow
-data, it is not runtime authority.
+wait, recovery path, package asset, or queue handoff is not declared in
+selected workflow data, it is not runtime authority.
+
+## Do Not Overclaim
+
+- Do not state a command exists unless it appears in current CLI help or CLI
+  tests.
+- Do not state a config field exists unless it appears in accepted contracts or
+  package/workflow schemas.
+- Do not infer runtime behavior from prompt text, filenames, folders, display
+  labels, CLI aliases, or runner prose.
+- Do not treat examples as generic proof, planes as mandatory, LAD names as
+  kernel vocabulary, or skill prose as runtime authority.
 
 ## Context Gate
 
@@ -19,35 +30,33 @@ Before authoring a loop, ask enough targeted questions to fill these fields:
 
 1. What work enters the loop, and from what operator/source?
 2. What artifact proves each unit of work is complete?
-3. Which planes are needed, and what does each plane own?
-4. Which stage runs in each plane?
+3. Which partitions, planes, lanes, or roles are needed, if any?
+4. Which stage runs in each declared partition?
 5. What input payload does each stage receive?
 6. What decisions can each stage make?
 7. What terminal markers can each stage return?
 8. What happens after every terminal marker?
 9. What retries, waits, approvals, quarantines, or interventions are required?
-10. What runner/capability boundaries apply?
+10. What runner/capability/effect boundaries apply?
 11. What entrypoint prompts and core stage skills are required assets?
 12. What tests or proof pack define success?
 
 If the answers are unclear, ask the user instead of inventing missing
-authority.
+authority. For the full worksheet, read
+`references/decision-tree-design.md`.
 
-## Plane Model
+## Partition Model
 
-A plane is workflow-defined data. One agent operates per plane during a
-selected loop run. Plane names are not built-in runtime roles; choose names
-that match the workflow's actual authority split.
+Planes, lanes, roles, and similar partitions are workflow-owned data. They are
+useful when a workflow needs different ownership lanes, concurrency limits, or
+runner bindings; they are not a kernel requirement.
 
-Good plane boundaries are based on ownership:
+When a workflow uses plane-like partitions, a plane may be scheduled as a
+separate agent/work lane only if the compiled workflow declares that
+partition, concurrency, and runner-binding policy.
 
-- intake and work shaping;
-- implementation or execution;
-- review and closure;
-- research, synthesis, policy, vendor selection, or other domain-specific
-  responsibilities.
-
-For details, read `references/planes-and-compilation.md`.
+For partition and compiler boundaries, read
+`references/planes-and-compilation.md`.
 
 ## Authoring Sequence
 
@@ -56,13 +65,14 @@ For details, read `references/planes-and-compilation.md`.
 3. Declare queue families and payload schemas for every handoff.
 4. Declare terminal outcomes/actions for every branch.
 5. Declare recovery behavior for blocked or invalid work.
-6. Declare runner bindings, capability policy refs, approval policies, and
-   package assets.
+6. Declare runner bindings, capability policy refs, effect refs, approval
+   policies, package assets, and presentation metadata.
 7. Write entrypoint prompts and core stage skills only after the graph and
    handoffs are known.
 8. Compile/validate and iterate from compiler diagnostics.
 
-For a reusable worksheet, read `references/decision-tree-design.md`.
+For the workflow-author checklist and selected-plan field guide, read
+`references/workflow-author-contract.md`.
 
 If the active runtime schema or compiler surface is not available, stop at a
 decision-tree specification and mark exact config syntax as unresolved. Do not
@@ -71,7 +81,7 @@ invent config fields that the compiler has not accepted.
 ## Boundary Checklist
 
 - Workflow data owns graph shape, queue families, stage kinds, terminal
-  outcomes/actions, waits, approvals, and recovery paths.
+  outcomes/actions, waits, approvals, recovery paths, and presentation data.
 - Package assets own prompt/skill text and examples.
 - The compiler owns validation, default expansion, package asset resolution,
   and selected plan fingerprinting.
@@ -81,7 +91,12 @@ invent config fields that the compiler has not accepted.
 
 ## Reference Map
 
-- `references/decision-tree-design.md`: worksheet for turning user intent into
-  a complete workflow decision tree.
-- `references/planes-and-compilation.md`: plane/stage/package authority
-  boundaries and compiler validation expectations.
+- `references/decision-tree-design.md`: read before authoring a workflow or
+  when intake context is incomplete.
+- `references/planes-and-compilation.md`: read when choosing partitions,
+  stage ownership, concurrency, or runner bindings.
+- `references/workflow-author-contract.md`: read when reviewing authored
+  package/workflow data, selected authority, validation matrices, and negative
+  tests.
+- `references/worked-examples.md`: read when you need concise `kernel_ping`,
+  `simple_loop`, or hosted LAD examples as selected workflow data.

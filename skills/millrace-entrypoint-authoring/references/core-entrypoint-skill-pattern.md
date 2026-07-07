@@ -11,45 +11,64 @@ stage can verify it without guessing.
 
 ## Template
 
-```markdown
+````markdown
 ---
 name: <workflow-stage-core-skill>
-description: Use when executing the <stage> stage for <workflow>; defines the
-  artifact schema, handoff format, validation checklist, and completion
-  criteria for this stage.
+description: Use when executing the <stage> stage for <workflow>.
 ---
 
 # <Stage> Core Skill
 
 ## Artifact Schema
 
-Produce `<artifact_id>` with:
+Produce `<artifact_id>` with this exact schema:
 
 | Field | Required | Type | Meaning |
 | --- | --- | --- | --- |
-| `summary` | yes | string | <meaning> |
-| `evidence` | yes | array | <meaning> |
+| `artifact_id` | yes | string | Stable artifact ID. |
+| `source_work_item_id` | yes | string | Work item from dispatch. |
+| `stage_id` | yes | string | Selected stage identifier. |
+| `status` | yes | string | Stage-local artifact status. |
+| `summary` | yes | string | Concise result. |
+| `evidence` | yes | array | Evidence supporting the result. |
+| `assumptions` | yes | array | Assumptions or gaps. |
+| `<domain_field>` | yes/no | <type> | <meaning>. |
 
 ## Handoff Format
 
 ```text
 artifact_id:
 produced_by_stage:
-source_work_item:
-status:
+source_work_item_id:
+source_run_id:
+terminal_marker:
 fields:
+evidence:
+assumptions:
+next_stage_context:
 ```
 
 ## Valid Example
 
 ```text
-<example>
+artifact_id: <id>
+produced_by_stage: <stage>
+source_work_item_id: <work item>
+terminal_marker: <marker copied from selected workflow>
+fields:
+  summary: <supported conclusion>
+evidence:
+  - <observable evidence>
+assumptions: []
+next_stage_context:
+  <structured handoff data>
 ```
 
 ## Invalid Examples
 
 - Missing required field: <why invalid>.
 - Unsupported assumption: <why invalid>.
+- Runtime claim in artifact text: <why invalid>.
 
 ## Validation Checklist
 
@@ -57,11 +76,15 @@ fields:
 - Evidence supports the conclusion.
 - Completion criteria are satisfied.
 - Assumptions are explicit.
+- Terminal marker is legal for this selected stage.
+- No artifact text claims route, queue, approval, capability, effect, package,
+  or durable-state behavior by itself.
 
 ## Completion Criteria
 
-The stage is complete only when <condition>.
-```
+The stage is complete only when <observable condition tied to selected
+workflow definition of done>.
+````
 
 ## Review Rules
 

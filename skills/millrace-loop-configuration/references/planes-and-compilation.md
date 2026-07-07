@@ -1,26 +1,36 @@
 # Planes And Compilation
 
-Use this reference when choosing planes, stages, and selected workflow
+Use this reference when choosing partitions, stages, and selected workflow
 authority.
 
-## Planes
+## Partitions
 
-A plane is a workflow-defined operating lane. One agent operates per plane in a
-selected loop run. Planes are useful when the workflow needs different agent
-responsibilities, not because a fixed set of plane names is required.
+Planes, lanes, roles, and similar groupings are workflow-defined operating
+partitions. They are optional. Choose them only when the workflow needs a
+separate ownership lane, queue boundary, concurrency rule, status slice, or
+runner-binding policy.
 
-Examples of plane responsibilities:
+When a workflow uses plane-like partitions, a plane may be scheduled as a
+separate agent/work lane only if the compiled workflow declares that
+partition, concurrency, and runner-binding policy.
+
+Good partition boundaries are based on ownership:
 
 - management and intake shaping;
 - implementation or execution;
 - review and closure;
 - research and synthesis;
 - policy or compliance evaluation;
-- vendor or option selection.
+- vendor or option selection;
+- learning, experiment, or idea evaluation.
+
+Do not make `planning`, `execution`, `learning`, `management`,
+`implementation`, or `review` universal names. They are selected workflow data
+when a workflow declares them.
 
 ## Stages
 
-A stage belongs to a plane and has:
+A stage belongs to selected workflow data and has:
 
 - a stable stage kind ID;
 - input queue families;
@@ -28,7 +38,9 @@ A stage belongs to a plane and has:
 - allowed terminal markers;
 - runner binding;
 - entrypoint prompt asset;
-- optional core stage skill assets.
+- optional core stage skill assets;
+- readable context and writable artifact expectations;
+- recovery, wait, approval, or intervention links when applicable.
 
 Stage prompts can instruct the agent. They cannot make a terminal marker legal
 or select a runtime route.
@@ -38,11 +50,13 @@ or select a runtime route.
 The compiler should reject workflows when:
 
 - IDs are blank, duplicate, malformed, or ambiguous;
-- a stage references an unknown plane, queue family, runner, asset, or marker;
+- a stage references an unknown partition, queue family, runner, asset, or
+  marker;
 - a graph route has no legal target;
 - a terminal action references undeclared behavior;
 - package assets are missing or unpinned;
-- hidden defaults would be needed for the workflow to run.
+- hidden defaults would be needed for the workflow to run;
+- examples or display metadata are treated as selected authority.
 
 ## Selected Authority
 
@@ -51,12 +65,13 @@ needs:
 
 - workflow identity and entrypoint;
 - graph nodes and routes;
-- plane and stage declarations;
+- partition and stage declarations when used;
 - queue families and payload schemas;
 - terminal outcomes and actions;
-- waits, approvals, recovery, and intervention options;
-- runner bindings and capability policy refs;
-- selected package and asset pins.
+- waits, approvals, recovery, counters, cooldowns, and intervention options;
+- runner bindings, capability policy refs, and effect refs;
+- selected package and asset pins;
+- operator presentation/status metadata when selected.
 
 Unselected workflows, unused package assets, source provenance, display text,
 and prompt prose do not create selected runtime authority.
