@@ -3,7 +3,7 @@
 Millrace Ops is a public skill collection for operating Millrace and authoring
 Millrace workflow assets safely.
 
-The collection contains three Codex skills:
+The collection contains three agent-facing Millrace skills:
 
 - `millrace-instruction-manual`: decide when to use Millrace and operate it
   through the installed CLI.

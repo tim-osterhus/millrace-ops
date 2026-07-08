@@ -1,6 +1,6 @@
 ---
 name: millrace-loop-configuration
-description: Public Millrace loop configuration guide for designing compiler-validated workflow loops as fully specified decision trees. Use when an agent needs to create, revise, validate, package, or review Millrace workflow configuration, including planes, stages, queue families, terminal outcomes/actions, waits, approvals, runner bindings, assets, recovery paths, and package-selected authority.
+description: Public Millrace loop configuration guide for designing compiler-validated workflow loops as decision structures or graphs with declared outcomes and next actions. Use when an agent needs to create, revise, validate, package, or review Millrace workflow configuration, including planes, stages, queue families, terminal outcomes/actions, waits, approvals, runner bindings, assets, recovery paths, and package-selected authority.
 ---
 
 # Millrace Loop Configuration
@@ -8,10 +8,16 @@ description: Public Millrace loop configuration guide for designing compiler-val
 ## Core Rule
 
 Design the workflow before writing loop files or entrypoint prompts. A Millrace
-loop is a compiler-validated decision tree that the runtime executes as a
-governed multi-step workflow. If a transition, terminal outcome, approval,
-wait, recovery path, package asset, or queue handoff is not declared in
-selected workflow data, it is not runtime authority.
+loop is a compiler-validated decision structure or graph that the runtime
+executes as a governed multi-step workflow. Real workflows may contain loops,
+retries, waits, recovery edges, and queue-driven re-entry. If a transition,
+terminal outcome, approval, wait, recovery path, package asset, or queue
+handoff is not declared in selected workflow data, it is not runtime authority.
+
+Do not put API keys, OAuth tokens, local credential paths, provider secrets, or
+adapter config secrets in workflow packages, prompt assets, skill files, or
+evidence reports. Adapter config is local operator config, not package
+authority.
 
 ## Do Not Overclaim
 
@@ -60,7 +66,9 @@ For partition and compiler boundaries, read
 
 ## Authoring Sequence
 
-1. Draft the workflow as a decision tree in plain language.
+1. Draft the workflow as a decision structure in plain language. A simple
+   decision tree may be useful as a drafting metaphor, but model loops,
+   retries, waits, recovery edges, and queue-driven re-entry explicitly.
 2. Convert each decision point into a stage, terminal marker, or runtime wait.
 3. Declare queue families and payload schemas for every handoff.
 4. Declare terminal outcomes/actions for every branch.
@@ -88,11 +96,14 @@ invent config fields that the compiler has not accepted.
 - The runtime owns executing the admitted selected plan.
 - Prompt text and runner output can report decisions, but cannot make a route
   legal by themselves.
+- Workflow packages, prompt assets, skills, and evidence reports must not
+  contain API keys, OAuth tokens, local credential paths, provider secrets, or
+  adapter config secrets.
 
 ## Reference Map
 
-- `references/decision-tree-design.md`: read before authoring a workflow or
-  when intake context is incomplete.
+- `references/decision-tree-design.md`: read before authoring a decision
+  structure or when intake context is incomplete.
 - `references/planes-and-compilation.md`: read when choosing partitions,
   stage ownership, concurrency, or runner bindings.
 - `references/workflow-author-contract.md`: read when reviewing authored

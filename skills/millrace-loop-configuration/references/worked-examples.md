@@ -79,7 +79,7 @@ Prompt/skill text must not claim:
 - that Troubleshooter always exists;
 - that cooldown or quarantine happens because a prompt says so.
 
-## Hosted LAD-A/B/C
+## Hosted LAD Workflows
 
 Authored data:
 

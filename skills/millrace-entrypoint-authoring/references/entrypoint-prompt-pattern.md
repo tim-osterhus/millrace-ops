@@ -40,6 +40,8 @@ Forbidden claims:
   capabilities, or changes runtime state unless that is quoted as selected
   workflow data.
 - Do not introduce markers not shown in dispatch/selected workflow context.
+- Do not include API keys, OAuth tokens, local credential paths, provider
+  secrets, or adapter config secrets in prompt assets or evidence.
 
 How to return evidence:
 Return the artifact summary, required evidence, assumptions, and exactly one

@@ -59,6 +59,10 @@ Do not treat local path names, package display labels, or example filenames as
 selected authority. If an asset is not selected and pinned, it is not stage
 authority for that run.
 
+Do not put API keys, OAuth tokens, local credential paths, provider secrets, or
+adapter config secrets in package assets or evidence reports. Adapter config is
+local operator config, not package authority.
+
 ## Operator Wait And Intervention Context
 
 When dispatch or status indicates a wait, quarantine, or intervention option:

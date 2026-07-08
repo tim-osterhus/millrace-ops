@@ -24,7 +24,9 @@ the installed help wins.
 ## Safe Operating Rhythm
 
 1. Confirm Millrace is the right execution path.
-2. Choose the workspace with `--workspace PATH` or the current directory.
+2. Choose the workspace with explicit `--workspace PATH`. Use the current
+   directory only when the operator or surrounding task context identifies it
+   as the intended workspace.
 3. Inspect package/workflow selection and admitted plan state.
 4. Validate the selected workflow package and compiled plan.
 5. Enqueue work through `queue enqueue`.
@@ -64,6 +66,16 @@ millrace --workspace PATH package verify PACKAGE_ID PACKAGE_VERSION --workflow-i
 millrace --workspace PATH package select-workflow PACKAGE_ID PACKAGE_VERSION --workflow-id ID --workflow-version VERSION --entrypoint NAME --command-id ID
 millrace --workspace PATH package doctor PACKAGE_ID PACKAGE_VERSION --command-id ID
 ```
+
+Do not run `package update`, `package disable`, `package remove`, or
+overwrite/export operations unless the operator explicitly requested package
+maintenance. Normal operation should prefer package inspect, verify,
+select-workflow, admit-package, enqueue, status, runs, trace, waits,
+interventions, and doctor commands.
+
+Before `package export-archive`, confirm the destination path. Do not
+overwrite an existing archive unless the operator explicitly requested that
+overwrite.
 
 Plan mutations use explicit transition input IDs:
 
@@ -109,6 +121,14 @@ millrace --workspace PATH run daemon [--idle-sleep SECONDS] [--max-ticks N] [--a
 
 Use `millrace --workspace PATH run daemon --max-ticks 1` for cautious
 single-step progress. `--activation-id ID` requires exactly `--max-ticks 1`.
+Run an unbounded daemon only when the operator explicitly intends unattended
+progression and after inspecting workspace health, selected package/workflow,
+selected or default plan, and runner/adapter configuration.
+
+Treat `--adapter-config-json PATH` as local operator config. Do not put API
+keys, OAuth tokens, local credential paths, provider secrets, or adapter config
+secrets in workflow packages, prompt assets, skill files, or evidence reports.
+Adapter config is local operator config, not package authority.
 
 Do not use public `millrace run once`, root `millrace tick`, manual
 `millrace observe`, or `millrace dispatch invoke`. The command tree also has
@@ -173,16 +193,17 @@ Exit-code convention:
 5 runner failure
 ```
 
-On refusal, report the command, code, message, and relevant details. Do not
-repair state by hand unless the operator explicitly asks for low-level repair.
+On refusal, report the command, code, message, and relevant details. Runtime
+state is outside normal public operation; if supported commands cannot resolve
+the issue, stop and escalate to a documented repair procedure.
 
 ## Restart And Resume Expectations
 
 The daemon opens and closes runtime state around bounded execution units.
 Status, queue, run, trace, wait, intervention, package, and plan projections
 are the evidence to inspect after restart. Active runs remain tied to admitted
-selected-plan pins; package update, disable, or removal affects later selection
-and compile, not already-launched work.
+selected-plan pins; `package update`, `package disable`, or `package remove`
+affects later selection and compile, not already-launched work.
 
 ## Evidence Report
 
@@ -208,5 +229,5 @@ If a value is not known, say so. Do not infer hidden progress.
 ## Direct-State Boundary
 
 Runtime-owned workspace state is not an editing surface. Use direct state-file
-edits only when the operator explicitly asks for low-level repair after normal
-operator commands are considered.
+edits only under a documented repair procedure after supported CLI/operator
+commands have been considered and the operator explicitly authorizes repair.

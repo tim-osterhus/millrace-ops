@@ -13,6 +13,13 @@ Global options:
 millrace [--version] [--json] [--no-color] [--workspace PATH] [--db PATH] [--cas PATH] [--actor-id ACTOR] command ...
 ```
 
+Prefer explicit `--workspace PATH` for workspace-scoped operation. Use the
+current directory only when the operator or surrounding task context identifies
+it as the intended workspace.
+
+The command blocks below show subcommand syntax. For real workspace-scoped
+operation, prefix them with `millrace --workspace PATH`.
+
 Workspace:
 
 ```text
@@ -37,6 +44,12 @@ millrace package verify PACKAGE_ID PACKAGE_VERSION --workflow-id ID --workflow-v
 millrace package select-workflow PACKAGE_ID PACKAGE_VERSION --workflow-id ID --workflow-version VERSION --entrypoint NAME --command-id ID
 millrace package doctor PACKAGE_ID PACKAGE_VERSION --command-id ID
 ```
+
+Do not run `package update`, `package disable`, `package remove`, or
+overwrite/export operations unless the operator explicitly requested package
+maintenance. Normal operation should prefer inspect, verify, select-workflow,
+admit-package, enqueue, status, runs, trace, waits, interventions, and doctor
+commands.
 
 Plan:
 
@@ -124,6 +137,9 @@ otherwise:
 - package marketplace upload, download, or remote install;
 - broad plugin/MCP runtime or package-distributed native runner code;
 - provider credential distribution through workflow packages;
+- API keys, OAuth tokens, local credential paths, provider secrets, or adapter
+  config secrets in workflow packages, prompt assets, skill files, or evidence
+  reports;
 - package-owned executable discovery or PATH probing;
 - source-intake watchers, mailbox daemons, or live-tail dashboards;
 - compatibility readers or migrations for older workspace stores;

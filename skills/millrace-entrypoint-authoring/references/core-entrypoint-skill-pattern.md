@@ -79,6 +79,8 @@ next_stage_context:
 - Terminal marker is legal for this selected stage.
 - No artifact text claims route, queue, approval, capability, effect, package,
   or durable-state behavior by itself.
+- No artifact or skill text includes API keys, OAuth tokens, local credential
+  paths, provider secrets, or adapter config secrets.
 
 ## Completion Criteria
 
@@ -92,3 +94,5 @@ workflow definition of done>.
 - Include at least one valid example and one invalid pattern.
 - Keep runtime authority out of the skill. The skill defines artifact shape and
   stage work quality, not route legality or state mutation.
+- Keep secrets out of the skill. Adapter config is local operator config, not
+  package authority.

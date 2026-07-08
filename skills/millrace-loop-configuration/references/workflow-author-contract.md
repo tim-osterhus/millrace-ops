@@ -20,7 +20,8 @@ compiler.
 - Every wait, approval, retry counter, cooldown, quarantine, and intervention
   path has a selected resolution path.
 - Every runner, capability, and effect reference is data. Native runner code,
-  credentials, and package-owned executable behavior stay outside package
+  API keys, OAuth tokens, local credential paths, provider secrets, adapter
+  config secrets, and package-owned executable behavior stay outside package
   authority.
 - Operator presentation metadata is selected data only when the schema accepts
   it; otherwise it is display text.
@@ -101,8 +102,9 @@ intervention data. Do not encode the decision solely in prompt prose.
 
 Runner bindings and provider/capability/effect references are selected data.
 They identify what the runtime may request from adapters; they do not ship
-native runner code, credentials, broad plugin execution, or automatic external
-effects.
+native runner code, API keys, OAuth tokens, local credential paths, provider
+secrets, adapter config secrets, broad plugin execution, or automatic external
+effects. Adapter config is local operator config, not package authority.
 
 Approval policies should name the selected condition, evidence, and resolution
 shape. A package can declare policy data, but the import itself does not grant

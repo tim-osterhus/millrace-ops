@@ -17,6 +17,11 @@ The entrypoint prompt tells the stage agent how to act. It does not create
 runtime authority. Runtime legality still comes from selected compiled
 workflow/package data.
 
+Do not put API keys, OAuth tokens, local credential paths, provider secrets, or
+adapter config secrets in workflow packages, prompt assets, skill files, or
+evidence reports. Adapter config is local operator config, not package
+authority.
+
 ## Do Not Overclaim
 
 - Do not state a command exists unless it appears in current CLI help or CLI
@@ -111,6 +116,8 @@ entrypoint or core stage skill for package selection.
 - Artifacts contain enough structured information for the next stage to verify
   completeness.
 - The asset paths are package-relative and stable.
+- Prompt assets and core skills do not contain API keys, OAuth tokens, local
+  credential paths, provider secrets, or adapter config secrets.
 
 ## Reference Map
 

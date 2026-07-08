@@ -56,7 +56,7 @@ These artifact names are illustrative, not exhaustive. Use the selected
 workflow/package schema for the exact current artifact fields, markers,
 payload projections, waits, interventions, and asset pins.
 
-## Hosted LAD-A/B/C
+## Hosted LAD Workflows
 
 Entrypoint prompt shape:
 

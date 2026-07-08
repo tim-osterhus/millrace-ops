@@ -1,6 +1,10 @@
-# Decision Tree Design
+# Decision Structure Design
 
 Use this reference before writing workflow configuration or prompt assets.
+A plain-language decision tree can be a useful drafting metaphor, but selected
+Millrace workflows may contain loops, retries, waits, recovery edges, and
+queue-driven re-entry. Model those edges explicitly instead of flattening them
+into hidden prompt behavior.
 
 ## Context Intake
 
