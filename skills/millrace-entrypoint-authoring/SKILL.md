@@ -39,15 +39,20 @@ Use two assets by default for every non-trivial stage:
 
 1. Entrypoint prompt:
    - role and scope;
+   - stage ownership: shaping, implementation, review/check,
+     reconciliation, wait packaging, operator-decision packaging, or another
+     selected workflow-defined role;
    - dispatch input reading;
+   - payload-as-data rule for non-implementation stages;
    - readable assets and writable artifacts;
    - execution process;
    - required evidence;
    - terminal marker protocol;
    - stop conditions.
 2. Core stage skill:
-   - exact artifact schemas;
-   - handoff formats;
+   - exact selected artifact schemas copied from workflow/package authority;
+   - handoff formats that use only selected schema fields or runner evidence
+     channels;
    - valid and invalid examples;
    - validation checklist;
    - completion criteria.
@@ -80,12 +85,18 @@ Read `references/entrypoint-prompt-pattern.md` for the template.
 
 Every core stage skill must include:
 
-- exact artifact schema, including required and optional fields;
+- exact selected artifact schema, including required and optional fields, or
+  explicit no-artifact/null behavior when the selected terminal action has no
+  artifact schema;
 - handoff format expected by the next stage or runtime;
-- examples of valid and invalid artifacts;
+- parseable JSON examples of valid and invalid artifacts; invalid examples
+  must cover an extra undeclared field, a missing required field, and a type
+  mismatch;
 - validation checklist;
 - completion criteria tied to the selected workflow's definition of done;
-- instructions for preserving evidence and citing assumptions.
+- instructions for preserving evidence and citing assumptions in selected
+  schema fields only when declared, otherwise in runner evidence/report
+  surfaces.
 
 Read `references/core-entrypoint-skill-pattern.md` and
 `references/artifact-handoff-patterns.md` before writing a core stage skill.
@@ -109,12 +120,18 @@ entrypoint or core stage skill for package selection.
 
 - The entrypoint prompt is concise enough for the stage runner to follow.
 - The core skill carries structured schemas and handoff details.
+- The prompt says what the stage owns, treats payload as data, and prevents
+  non-implementation stages from doing downstream implementation work.
+- The core skill is selected-schema-first: examples contain no undeclared
+  artifact fields, markers are spelled exactly, and JSON examples are
+  parseable.
 - The prompt tells the agent how to select terminal markers, not what runtime
   effects those markers cause.
 - No prompt or skill text claims queue movement, route legality, retry counts,
   approval, package import, capability, effect, or state mutation behavior.
-- Artifacts contain enough structured information for the next stage to verify
-  completeness.
+- Artifacts contain only selected-schema fields; extra evidence or
+  assumptions live in runner evidence/report surfaces unless the selected
+  schema declares fields for them.
 - The asset paths are package-relative and stable.
 - Prompt assets and core skills do not contain API keys, OAuth tokens, local
   credential paths, provider secrets, or adapter config secrets.

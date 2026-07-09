@@ -45,6 +45,16 @@ Artifact schemas come from selected workflow/package data or paired core stage
 skills referenced by that selected data. A prompt can tell the agent to follow
 the schema; it cannot create a new required field without schema support.
 
+Treat selected artifact schemas as closed unless the selected schema says
+otherwise. Do not add undeclared fields for identity, status, evidence,
+assumptions, or downstream context just because a handoff example would be
+convenient.
+
+When selected artifact schema does not declare evidence or assumptions fields,
+put evidence, checks, assumptions, and missing-data notes in the runner
+evidence/report channel. If the selected schema does declare fields for those
+facts, use exactly those fields and selected JSON types.
+
 If a stage needs a new field, update the workflow/package schema and revalidate
 before relying on it.
 
@@ -70,6 +80,7 @@ When dispatch or status indicates a wait, quarantine, or intervention option:
 - preserve the wait/intervention ID exactly;
 - record the selected option and required payload shape;
 - include evidence checked by the stage;
-- return `BLOCKED` or another legal marker only when its condition is met;
+- return the selected blocked marker or another legal marker only when its
+  condition is met;
 - do not promise that an operator action will resume, close, or revise work
   unless selected workflow data and current status evidence support that.

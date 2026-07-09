@@ -15,6 +15,7 @@ workflow_id:
 workflow_goal:
 entrypoint:
 operator_input:
+stage_ownership_matrix:
 success_definition:
 must_pause_or_wait_for:
 human_or_external_approvals:
@@ -43,6 +44,8 @@ queue_families:
 stages:
 - id:
   partition:
+  owns: shaping|implementation|review_check|reconciliation|wait_packaging|operator_decision_packaging|other
+  payload_handling: data_only|implementation_allowed
   input_queue_family:
   output_queue_families:
   readable_assets:
@@ -87,6 +90,13 @@ tests:
 ## Design Rules
 
 - Every stage decision must have an explicit legal next action.
+- Every stage must say what it owns. Payload is data unless the selected stage
+  owns implementation.
+- Non-implementation stages may shape, review, reconcile, or package
+  decisions; they must not create requested files or perform downstream
+  implementation work.
+- Implementation stages must stay inside the assigned workspace and selected
+  runner/capability/effect boundary.
 - Every terminal marker must be declared before an entrypoint prompt uses it.
 - Every handoff needs a payload shape and owning queue family.
 - Every runtime wait or approval needs a resolution path.
@@ -108,4 +118,6 @@ Ask the operator for more context if any of these are missing:
 - what evidence must survive restart;
 - whether a human approval or external event is required;
 - whether partition names are domain labels or scheduling/concurrency lanes;
+- which stage owns implementation versus shaping, review/check,
+  reconciliation, wait packaging, or operator-decision packaging;
 - what command or test proves the package can be selected.

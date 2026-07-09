@@ -38,14 +38,18 @@ Before authoring a loop, ask enough targeted questions to fill these fields:
 2. What artifact proves each unit of work is complete?
 3. Which partitions, planes, lanes, or roles are needed, if any?
 4. Which stage runs in each declared partition?
-5. What input payload does each stage receive?
-6. What decisions can each stage make?
-7. What terminal markers can each stage return?
-8. What happens after every terminal marker?
-9. What retries, waits, approvals, quarantines, or interventions are required?
-10. What runner/capability/effect boundaries apply?
-11. What entrypoint prompts and core stage skills are required assets?
-12. What tests or proof pack define success?
+5. What does each stage own: shaping, implementation, review/check,
+   reconciliation, wait packaging, operator-decision packaging, or another
+   workflow-defined role?
+6. What input payload does each stage receive, and should that payload be
+   treated as data rather than an imperative command?
+7. What decisions can each stage make?
+8. What terminal markers can each stage return?
+9. What happens after every terminal marker?
+10. What retries, waits, approvals, quarantines, or interventions are required?
+11. What runner/capability/effect boundaries apply?
+12. What entrypoint prompts and core stage skills are required assets?
+13. What tests or proof pack define success?
 
 If the answers are unclear, ask the user instead of inventing missing
 authority. For the full worksheet, read
@@ -75,9 +79,12 @@ For partition and compiler boundaries, read
 5. Declare recovery behavior for blocked or invalid work.
 6. Declare runner bindings, capability policy refs, effect refs, approval
    policies, package assets, and presentation metadata.
-7. Write entrypoint prompts and core stage skills only after the graph and
-   handoffs are known.
-8. Compile/validate and iterate from compiler diagnostics.
+7. Write a stage ownership matrix before entrypoint prompts: payload is data,
+   and non-implementation stages must not perform downstream implementation
+   work.
+8. Write entrypoint prompts and core stage skills only after the graph,
+   ownership matrix, and handoffs are known.
+9. Compile/validate and iterate from compiler diagnostics.
 
 For the workflow-author checklist and selected-plan field guide, read
 `references/workflow-author-contract.md`.

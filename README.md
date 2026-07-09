@@ -17,6 +17,17 @@ legal runtime behavior comes from selected compiled workflow and package data.
 Command examples must be checked against the installed `millrace --help`
 surface before use.
 
+## Authoring Safeguards
+
+- Copy selected artifact schemas and terminal markers exactly; do not add
+  generic handoff fields unless the selected schema declares them.
+- Treat payloads as stage input data. A stage implements downstream work only
+  when its selected ownership says it owns implementation.
+- Record evidence and assumptions in runner evidence/report surfaces, or in
+  selected schema fields when those fields exist.
+- Distinguish clean live completion from an operator-visible blocker; a
+  harness pass alone is not proof of full workflow completion.
+
 ## Skill Layout
 
 ```text

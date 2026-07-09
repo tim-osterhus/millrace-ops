@@ -14,6 +14,9 @@ compiler.
   participation rule.
 - Every stage has declared input queues, legal terminal markers, output
   actions, runner binding, and readable/writable asset/artifact expectations.
+- Every stage has an ownership row: shaping, implementation, review/check,
+  reconciliation, wait packaging, operator-decision packaging, or another
+  selected workflow-defined role.
 - Every queue family has a payload shape and declared producers/consumers.
 - Every terminal marker has an observable condition and a selected terminal
   action or terminal outcome.
@@ -44,6 +47,32 @@ artifact schema IDs and presentation metadata
 
 Do not add fields because an example needs them. If a field is not accepted by
 the schema/compiler, record it as unresolved authoring intent.
+
+## Stage Ownership Matrix
+
+Before writing entrypoint prompts or core stage skills, define a matrix:
+
+```text
+stage_id:
+owns:
+payload_handling: data_only|implementation_allowed
+may_write_artifacts:
+may_create_files_or_side_effects:
+handoff_to_next_stage:
+blocked_when:
+success_when:
+```
+
+Use `implementation_allowed` only for stages whose selected scope owns
+implementation. Shaping, management, review/check, arbitration,
+reconciliation, wait packaging, and operator-decision packaging stages treat
+payloads as data. They transform, verify, reconcile, or package evidence; they
+do not perform downstream implementation work unless the selected workflow
+explicitly grants that ownership.
+
+Implementation stages still stay inside the assigned workspace, selected
+runner binding, capability policy refs, effect refs, and selected writable
+artifact boundaries.
 
 ## Package Manifest Authoring
 
@@ -139,3 +168,15 @@ Useful negative cases include missing asset pins, undeclared terminal markers,
 unknown queue families, hidden fallback routes, missing payload fields, invalid
 runner refs, package-disabled selection, and prompt text that claims a runtime
 effect not present in selected workflow data.
+
+## Live Completion Classification
+
+Clean live success requires more than a harness pass. For full live workflow
+completion, require selected intended success markers, no active runs, no open
+waits, no closure blocks, no quarantines, no interventions, and the expected
+workspace artifacts or evidence.
+
+An operator-visible blocker is a valid classification only when the packet or
+operator explicitly tests recovery/blocking behavior, or when current runtime
+evidence truly shows a blocker. Do not count `operator_visible_blocker` as
+clean live completion for work whose goal is closed successfully.

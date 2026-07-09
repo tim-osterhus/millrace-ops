@@ -95,6 +95,23 @@ When reporting Millrace state, include:
 
 Say "not known yet" when evidence is missing. Do not fill gaps with guesses.
 
+## Completion Classification
+
+For live end-to-end work, distinguish these outcomes:
+
+- Clean live success: selected intended success markers were reached, status
+  shows no active runs, no open waits, no closure blocks, no quarantines, no
+  interventions, and the expected workspace artifacts or evidence exist.
+- Operator-visible blocker: runtime/status evidence exposes a blocker that
+  the operator can see or act on. This is acceptable completion only when the
+  packet or operator explicitly asked to test recovery/blocking behavior.
+- Harness pass: useful test evidence, but not sufficient by itself when the
+  goal is full workflow completion.
+
+Do not report `closed_successfully` without durable close evidence. Do not
+report `operator_visible_blocker` as clean live completion unless the requested
+goal was blocker classification.
+
 ## Intervention Boundary
 
 Use supported operator commands for wait resolution and lineage intervention.
